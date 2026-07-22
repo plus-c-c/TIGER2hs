@@ -757,10 +757,10 @@ while {$i_run < $num_runs} {
     timer_start "OpenMM"
     puts "Info: TIGER2hsSE - WAITING FOR ENERGY RUN $i_run"
 
-    # GPU 调度：从 GPU_LIST 为每个 replica 分配设备
+    # GPU scheduling: spread replicas evenly across GPUs
     set gpu_list_split [split $tigerimplgpulist ","]
     set num_gpus [llength $gpu_list_split]
-    set current_device [lindex $gpu_list_split [expr {$replica_id % $num_gpus}]]
+    set current_device [lindex $gpu_list_split [expr {($replica_id * $num_gpus) / $num_replicas}]]
     if {$tigerimplplatform eq "CUDA"} {
         set ommpre "CUDA_VISIBLE_DEVICES=$current_device"
     } elseif {$tigerimplplatform eq "OpenCL"} {
